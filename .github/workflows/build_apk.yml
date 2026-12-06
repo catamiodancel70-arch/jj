@@ -14,8 +14,12 @@ jobs:
 
       - name: Unzip Flutter project
         run: |
-          unzip -q your-file.zip -d extracted
-          # Move files to root even if they were inside a subfolder
+          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No .zip file found! Please upload your project .zip file to the repository."
+            exit 1
+          fi
+          unzip -q "$ZIP_FILE" -d extracted
           PUBSPEC=$(find extracted -name "pubspec.yaml" | head -n 1)
           PROJECT_DIR=$(dirname "$PUBSPEC")
           cp -r "$PROJECT_DIR"/* .
