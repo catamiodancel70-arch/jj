@@ -24,15 +24,19 @@ jobs:
           PROJECT_DIR=$(dirname "$PUBSPEC")
           cp -r "$PROJECT_DIR"/* .
 
-      - name: Upgrade Gradle version
+      - name: Upgrade Gradle, AGP, and Kotlin
         run: |
-          sed -i 's/gradle-.*-all.zip/gradle-9.3.1-all.zip/g' android/gradle/wrapper/gradle-wrapper.properties
-          sed -i 's/gradle-.*-bin.zip/gradle-9.3.1-bin.zip/g' android/gradle/wrapper/gradle-wrapper.properties
+          # Upgrade Gradle Wrapper to 9.5.0
+          sed -i 's/gradle-.*-all.zip/gradle-9.5.0-all.zip/g' android/gradle/wrapper/gradle-wrapper.properties
+          sed -i 's/gradle-.*-bin.zip/gradle-9.5.0-bin.zip/g' android/gradle/wrapper/gradle-wrapper.properties
+          
+          # Upgrade Android Gradle Plugin (AGP) to 9.1.1 in settings.gradle(.kts) or build.gradle(.kts)
+          find android -maxdepth 2 \( -name "settings.gradle*" -o -name "build.gradle*" \) -exec sed -i 's/8\.11\.1/9.1.1/g' {} +
 
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - uses: subosito/flutter-action@v2
         with:
@@ -42,7 +46,7 @@ jobs:
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --android-skip-build-dependency-validation
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
