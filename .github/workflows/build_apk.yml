@@ -16,13 +16,18 @@ jobs:
         run: |
           ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
           if [ -z "$ZIP_FILE" ]; then
-            echo "No .zip file found! Please upload your project .zip file to the repository."
+            echo "No .zip file found!"
             exit 1
           fi
           unzip -q "$ZIP_FILE" -d extracted
           PUBSPEC=$(find extracted -name "pubspec.yaml" | head -n 1)
           PROJECT_DIR=$(dirname "$PUBSPEC")
           cp -r "$PROJECT_DIR"/* .
+
+      - name: Upgrade Gradle version
+        run: |
+          sed -i 's/gradle-.*-all.zip/gradle-9.3.1-all.zip/g' android/gradle/wrapper/gradle-wrapper.properties
+          sed -i 's/gradle-.*-bin.zip/gradle-9.3.1-bin.zip/g' android/gradle/wrapper/gradle-wrapper.properties
 
       - uses: actions/setup-java@v4
         with:
